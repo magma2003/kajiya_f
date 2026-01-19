@@ -1,0 +1,57 @@
+{
+  "categorias": [
+    { "id": 1, "nombre": "Katanas", "descripcion": "Espadas largas tradicionales." },
+    { "id": 2, "nombre": "Tantos", "descripcion": "Dagas japonesas." },
+    { "id": 3, "nombre": "Wakizashis", "descripcion": "Espadas cortas." }
+  ],
+  "productos": [
+    {
+      "id": 101,
+      "nombre": "Katana Muramasa",
+      "descripcion": "Hoja de acero al carbono forjada con técnicas ancestrales.",
+      "precio": 350000,
+      "stock": 5,
+      "image_url": "https://images.unsplash.com/photo-1590256157391-76503c80653f?q=80&w=1000&auto=format&fit=crop",
+      "categoria_id": 1,
+      "estado": true
+    },
+    {
+      "id": 102,
+      "nombre": "Tanto Imperial",
+      "descripcion": "Daga de oficial con acabados en oro y empuñadura de piel de raya.",
+      "precio": 120000,
+      "stock": 2,
+      "image_url": "https://images.unsplash.com/photo-1518381165239-688005391c49?q=80&w=1000&auto=format&fit=crop",
+      "categoria_id": 2,
+      "estado": true
+    },
+    {
+      "id": 103,
+      "nombre": "Wakizashi de Práctica",
+      "descripcion": "Ideal para entrenamiento de Iaido, sin filo real.",
+      "precio": 85000,
+      "stock": 0,
+      "image_url": "https://images.unsplash.com/photo-1594132176008-0387b927237e?q=80&w=1000&auto=format&fit=crop",
+      "categoria_id": 3,
+      "estado": false
+    }
+  ],
+  "auth_success": {
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.mock_token_for_testing",
+    "user": {
+      "id": "550e8400-e29b-41d4-a716-446655440000",
+      "nombre": "Kenji",
+      "apellido_paterno": "Sato",
+      "rut": "12.345.678-K",
+      "email": "cliente@gmail.com",
+      "foto": "https://api.dicebear.com/7.x/avataaars/svg?seed=Kenji",
+      "role": "client",
+      "direccion": {
+        "calle": "Av. Las Industrias",
+        "numero": "450",
+        "comuna": "Santiago",
+        "region": "Metropolitana"
+      }
+    }
+  }
+}
