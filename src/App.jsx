@@ -21,7 +21,7 @@ function App() {
 
           <main className="flex-grow-1">
             <Routes>
-              <Route path="/" element={<Home />} />
+              <Route path="/" element={<Tienda />} />
               <Route path="/login" element={<Login />} />
               <Route path="/tienda" element={<Tienda />} />
               <Route path='/register' element = {<Register/>}/>  

@@ -23,7 +23,7 @@ const Register = () => {
     return rut.replace(/\./g, '').replace(/-/g, '').toUpperCase();
   }
   
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (formData.password !== formData.confirmPassword) {
@@ -31,16 +31,25 @@ const Register = () => {
       return;
     }
 
-    const payloadFinal = {
-      payload: { 
-        ...formData,
-        rut: limpiarRut(formData.rut) // Guardamos el RUT limpio (ej: 12345678K)
+    try {
+      const response = await fetch('http://localhost:3000/api/usuarios/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData)
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        alert("¡Bienvenido a Kajiya! Registro completado.");
+        navigate('/login'); 
+      } else {
+        alert(data.error || "Algo salió mal en la forja.");
       }
-    };
-    
-    console.log("Enviando a Mock API:", payloadFinal);
-    alert("Cuenta creada con éxito (Modo Mock)");
-    navigate('/login');
+    } catch (error) {
+      console.error("Error de conexión:", error);
+      alert("El servidor de Kajiya no responde.");
+    }
   };
 
   return (
@@ -80,12 +89,36 @@ const Register = () => {
 
           <div className="row g-2">
             <div className="col-6">
-              <input type="text" placeholder="Comuna" className="form-control kajiya-input" required 
+              <input type="text" placeholder="Comuna" className="form-control kajiya-input " required 
                 onChange={(e) => setFormData({...formData, comuna: e.target.value})} />
             </div>
             <div className="col-6">
-              <input type="text" placeholder="Región" className="form-control kajiya-input" required 
-                onChange={(e) => setFormData({...formData, region: e.target.value})} />
+              <select
+                className="form-control kajiya-input custom-select"
+                required
+                onChange={(e) => setFormData({ ...formData, region: e.target.value })}
+              >
+                <option value="">Seleccione una región</option>
+                <option value="15">Arica y Parinacota</option>
+                <option value="1">Tarapacá</option>
+                <option value="2">Antofagasta</option>
+                <option value="3">Atacama</option>
+                <option value="4">Coquimbo</option>
+                <option value="5">Valparaíso</option>
+                <option value="13">Metropolitana de Santiago</option>
+                <option value="6">Libertador General Bernardo O’Higgins</option>
+                <option value="7">Maule</option>
+                <option value="16">Ñuble</option>
+                <option value="8">Biobío</option>
+                <option value="9">La Araucanía</option>
+                <option value="14">Los Ríos</option>
+                <option value="10">Los Lagos</option>
+                <option value="11">Aysén del General Carlos Ibáñez del Campo</option>
+                <option value="12">Magallanes y de la Antártica Chilena</option>
+              </select>
+              <div className="invalid-feedback">
+                Debe seleccionar una región.
+              </div>
             </div>
           </div>
 

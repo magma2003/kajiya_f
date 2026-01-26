@@ -76,3 +76,24 @@ body {
 .footer-link:hover {
   color: #ffffff;
 }
+
+.custom-select {
+  background-color: #000;
+  color: #fff;
+  border: 1px solid #444; 
+}
+
+.custom-select option {
+  background-color: #000; 
+  color: #fff;
+}
+
+.custom-select:focus {
+  background-color: #000;
+  color: #fff;
+}
+
+.custom-select option:checked {
+  background-color: #000;
+  color: #fff;
+}

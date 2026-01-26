@@ -33,15 +33,28 @@ const Login = () => {
   //   }
   // };
 
-  // Ejemplo rápido de lógica en Login.jsx
-  const handleLogin = (e) => {
+
+  const handleLogin = async (e) => {
     e.preventDefault();
-    // Simulamos validación con el mockData
-    const validUser = mockData.auth_success.user;
-    const token = mockData.auth_success.token;
-    
-    login(validUser, token);
-    navigate('/perfil');
+    try {
+      const response = await fetch('http://localhost:3000/api/usuarios/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        // Usamos la función login de nuestro Contexto
+        login(data.user, data.token); 
+        navigate('/perfil');
+      } else {
+        alert(data.error);
+      }
+    } catch (error) {
+      console.error("Error en el login:", error);
+    }
   };
 
   return (

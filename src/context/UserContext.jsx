@@ -5,15 +5,34 @@ export const UserContext = createContext();
 export const UserProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(null);
-
+  const [productos, setProductos] = useState([]);
   const [cart, setCart] = useState(() => {
     const savedCart = localStorage.getItem("kajiya_cart");
     return savedCart ? JSON.parse(savedCart) : [];
   });
 
+  const fetchProductos = async () => {
+    try {
+      const response = await fetch('http://localhost:3000/api/productos');
+      if (!response.ok) throw new Error("Error al obtener productos");
+      
+      const data = await response.json();
+      setProductos(data);
+    } catch (error) {
+      console.error("Error en la conexión con el servidor:", error);
+    }
+  };
+
+  // 1. Este solo corre AL INICIO para traer los productos de la BD
   useEffect(() => {
-    localStorage.setItem("kajiya_cart", JSON.stringify(cart));
-  }, [cart]);
+    fetchProductos();
+  }, []); 
+
+  // 2. Este solo corre cuando el CARRITO cambia para guardarlo en el navegador
+  // useEffect(() => {
+  //   localStorage.setItem("kajiya_cart", JSON.stringify(cart));
+  // }, [cart]);// <--- Se dispara solo cuando cambia 'cart'
+
 
   const addToCart = (product) => {
     setCart((prevCart) => {
@@ -63,6 +82,7 @@ export const UserProvider = ({ children }) => {
     <UserContext.Provider 
       value={{ 
         user, token, login, logout, 
+        fetchProductos, productos, setProductos,
         cart, addToCart, removeFromCart, cartTotal 
       }}
     >
