@@ -4,8 +4,10 @@ export const UserContext = createContext();
 
 export const UserProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(null);
+  const [token, setToken] = useState(localStorage.getItem("token") || null);
   const [productos, setProductos] = useState([]);
+
+
   const [cart, setCart] = useState(() => {
     const savedCart = localStorage.getItem("kajiya_cart");
     return savedCart ? JSON.parse(savedCart) : [];
@@ -63,8 +65,11 @@ export const UserProvider = ({ children }) => {
   );
 
   const login = (userData, userToken) => {
+    // 1. Guardamos en el estado de React para uso inmediato
     setUser(userData);
     setToken(userToken);
+
+    // 2. Guardamos en LocalStorage para que no se pierda al refrescar (F5)
     localStorage.setItem("token", userToken);
     localStorage.setItem("user", JSON.stringify(userData));
   };

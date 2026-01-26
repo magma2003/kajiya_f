@@ -1,10 +1,11 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useContext } from 'react';
 import logo from '../assets/img/kajiya.jpg'; 
 import { UserContext } from '../context/UserContext';
 
 const Navbar = () => {
   const { user, logout, cart } = useContext(UserContext);
+  const navigate = useNavigate();
   const totalItems = cart.reduce((acc, item) => acc + item.quantity, 0);
 
   return (
@@ -36,6 +37,14 @@ const Navbar = () => {
             <li className="nav-item">
               <Link className="nav-link px-3 text-secondary-emphasis small text-uppercase" to="/">Nosotros</Link>
             </li>
+            {/* 🛡️ LINK EXCLUSIVO PARA ADMIN */}
+            {user?.role === 'admin' && (
+              <li className="nav-item">
+                <Link className="nav-link px-3 small text-uppercase text-warning fw-bold" to="/admin/nuevo-producto">
+                  + Crear Producto
+                </Link>
+              </li>
+            )}
           </ul>
 
           <div className="d-flex align-items-center gap-4">
