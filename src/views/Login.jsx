@@ -48,7 +48,7 @@ const Login = () => {
       if (response.ok) {
         // Usamos la función login de nuestro Contexto
         login(data.user, data.token); 
-        navigate('/perfil');
+        navigate('/tienda');
       } else {
         alert(data.error);
       }

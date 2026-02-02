@@ -3,7 +3,13 @@ import { createContext, useState, useEffect } from "react";
 export const UserContext = createContext();
 
 export const UserProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
+  
+  // 1. Intentamos recuperar el usuario y el token del localStorage al arrancar
+  const [user, setUser] = useState(() => {
+    const savedUser = localStorage.getItem("user");
+    return savedUser ? JSON.parse(savedUser) : null;
+  });
+
   const [token, setToken] = useState(localStorage.getItem("token") || null);
   const [productos, setProductos] = useState([]);
 
@@ -31,9 +37,9 @@ export const UserProvider = ({ children }) => {
   }, []); 
 
   // 2. Este solo corre cuando el CARRITO cambia para guardarlo en el navegador
-  // useEffect(() => {
-  //   localStorage.setItem("kajiya_cart", JSON.stringify(cart));
-  // }, [cart]);// <--- Se dispara solo cuando cambia 'cart'
+   useEffect(() => {
+      localStorage.setItem("kajiya_cart", JSON.stringify(cart));
+   }, [cart]);
 
 
   const addToCart = (product) => {
@@ -86,7 +92,7 @@ export const UserProvider = ({ children }) => {
   return (
     <UserContext.Provider 
       value={{ 
-        user, token, login, logout, 
+        user, setUser, token, login, logout, 
         fetchProductos, productos, setProductos,
         cart, addToCart, removeFromCart, cartTotal 
       }}

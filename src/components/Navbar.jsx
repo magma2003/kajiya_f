@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useContext } from 'react';
 import logo from '../assets/img/kajiya.jpg'; 
 import { UserContext } from '../context/UserContext';
@@ -7,6 +7,19 @@ const Navbar = () => {
   const { user, logout, cart } = useContext(UserContext);
   const navigate = useNavigate();
   const totalItems = cart.reduce((acc, item) => acc + item.quantity, 0);
+
+  const location = useLocation();
+  const queryParams = new URLSearchParams(location.search);
+  const categoriaActiva = queryParams.get('categoria');
+
+  const categorias = [
+    { id: 1, nombre: 'Katanas' },
+    { id: 2, nombre: 'Tantos' },
+    { id: 3, nombre: 'Wakizashis' },
+    { id: 4, nombre: 'Dagas' },
+    { id: 5, nombre: 'Espadas Largas' },
+    { id: 6, nombre: 'Espadas de Madera' }
+  ];
 
   return (
     <nav className="navbar navbar-expand-lg navbar-dark bg-black py-3 border-bottom border-dark">
@@ -25,7 +38,7 @@ const Navbar = () => {
 
         <div className="collapse navbar-collapse" id="navbarNav">
           <ul className="navbar-nav mx-auto">
-            <li className="nav-item">
+            {/* <li className="nav-item">
               <Link className="nav-link px- text-secondary-emphasis small text-uppercase" to="/tienda">Katanas</Link>
             </li>
             <li className="nav-item">
@@ -36,7 +49,29 @@ const Navbar = () => {
             </li>
             <li className="nav-item">
               <Link className="nav-link px-3 text-secondary-emphasis small text-uppercase" to="/">Nosotros</Link>
+            </li> */}
+
+            {/* Link a Todo el Catálogo */}
+            <li className="nav-item">
+              <Link 
+                className={`nav-link px-2 small text-uppercase ${!categoriaActiva ? 'text-white fw-bold' : 'text-secondary-emphasis'}`} 
+                to="/tienda"
+              >
+                Todo
+              </Link>
             </li>
+            {/* Mapeo de Categorías con LI */}
+            {categorias.map((cat) => (
+              <li key={cat.id} className="nav-item">
+                <Link 
+                  className={`nav-link px-2 small text-uppercase ${categoriaActiva == cat.id ? 'text-danger fw-bold' : 'text-secondary-emphasis'}`} 
+                  to={`/tienda?categoria=${cat.id}`}
+                >
+                  {cat.nombre}
+                </Link>
+              </li>
+            ))}
+
             {/* 🛡️ LINK EXCLUSIVO PARA ADMIN */}
             {user?.role === 'admin' && (
               <li className="nav-item">

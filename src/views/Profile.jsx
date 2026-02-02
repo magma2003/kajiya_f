@@ -1,58 +1,152 @@
-import { useContext } from 'react';
+import { useState, useContext } from 'react';
 import { UserContext } from '../context/UserContext';
 import { Navigate } from 'react-router-dom';
 
 const Profile = () => {
-  const { user, logout } = useContext(UserContext);
+  const { user, setUser, token, logout } = useContext(UserContext);
+  const [editMode, setEditMode] = useState(false);
+  
+  // Estado local para el formulario, inicializado con los datos del usuario
+  const [formData, setFormData] = useState({ ...user });
 
-  // Protección de ruta: Si no hay usuario, redirigir al login
-  if (!user) {
-    return <Navigate to="/login" />;
-  }
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleSave = async () => {
+    try {
+      const response = await fetch('http://localhost:3000/api/usuarios/perfil', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(formData)
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setUser(data.user);
+        localStorage.setItem("user", JSON.stringify(data.user)); // Persistencia local
+        setEditMode(false);
+        alert("¡Tu información ha sido actualizada en la forja!");
+      } else {
+        alert("Hubo un problema al actualizar los datos.");
+      }
+    } catch (error) {
+      console.error("Error:", error);
+      alert("Error de conexión con el servidor.");
+    }
+  };
+
+  // Protección de ruta
+  if (!user) return <Navigate to="/login" />;
 
   return (
     <div className="container py-5 min-vh-100">
       <div className="row justify-content-center">
-        <div className="col-md-8">
+        <div className="col-md-10 col-lg-8">
           <div className="card bg-dark text-white border-secondary shadow-lg p-4">
-            <div className="d-flex justify-content-between align-items-center mb-4 border-bottom border-secondary pb-3">
+            <div className="d-flex justify-content-between align-items-center mb-4 border-bottom border-danger pb-3">
               <h2 className="fw-bold mb-0">MI PERFIL</h2>
-              <span className="badge bg-danger p-2 text-uppercase">Cliente Honorable</span>
+              <span className="badge bg-danger p-2 text-uppercase">
+                {user.role === 'admin' ? 'Maestro Forjador' : 'Cliente Honorable'}
+              </span>
             </div>
 
-            <div className="row g-4">
-              {/* Información Personal */}
+            <div className="row g-3">
+              {/* --- SECCIÓN BLOQUEADA --- */}
               <div className="col-md-6">
-                <h5 className="text-danger fw-bold mb-3 small text-uppercase">Información Personal</h5>
-                <p className="mb-1"><span className="text-secondary small">Nombre Completo:</span><br /> 
-                  {user.nombre} {user.paterno} {user.materno}</p>
-                <p className="mb-1"><span className="text-secondary small">RUT:</span><br /> {user.rut}</p>
-                <p className="mb-1"><span className="text-secondary small">Email:</span><br /> {user.email}</p>
+                <label className="text-secondary small fw-bold">RUT (No editable)</label>
+                <input type="text" className="form-control bg-black text-muted border-secondary" value={user.rut} disabled />
+              </div>
+              <div className="col-md-6">
+                <label className="text-secondary small fw-bold">EMAIL (No editable)</label>
+                <input type="text" className="form-control bg-black text-muted border-secondary" value={user.email} disabled />
               </div>
 
-              {/* Dirección de Envío */}
+              {/* --- SECCIÓN EDITABLE: NOMBRES --- */}
+              <h5 className="text-danger fw-bold mt-4 mb-2 small text-uppercase">Datos Personales</h5>
+              <div className="col-md-4">
+                <label className="small text-secondary">NOMBRES</label>
+                <input type="text" name="nombres" className={`form-control ${editMode ? 'bg-secondary' : 'bg-black text-white'} border-secondary`} 
+                  value={formData.nombres} onChange={handleChange} disabled={!editMode} />
+              </div>
+              <div className="col-md-4">
+                <label className="small text-secondary">APELLIDO PATERNO</label>
+                <input type="text" name="apellido_paterno" className={`form-control ${editMode ? 'bg-secondary' : 'bg-black text-white'} border-secondary`} 
+                  value={formData.apellido_paterno} onChange={handleChange} disabled={!editMode} />
+              </div>
+              <div className="col-md-4">
+                <label className="small text-secondary">APELLIDO MATERNO</label>
+                <input type="text" name="apellido_materno" className={`form-control ${editMode ? 'bg-secondary' : 'bg-black text-white'} border-secondary`} 
+                  value={formData.apellido_materno} onChange={handleChange} disabled={!editMode} />
+              </div>
+
+              {/* --- SECCIÓN EDITABLE: DIRECCIÓN --- */}
+              <h5 className="text-danger fw-bold mt-4 mb-2 small text-uppercase">Dirección de Despacho</h5>
+              <div className="col-md-9">
+                <label className="small text-secondary">CALLE</label>
+                <input type="text" name="calle" className={`form-control ${editMode ? 'bg-secondary' : 'bg-black text-white'} border-secondary`} 
+                  value={formData.calle} onChange={handleChange} disabled={!editMode} />
+              </div>
+              <div className="col-md-3">
+                <label className="small text-secondary">NÚMERO</label>
+                <input type="text" name="numero" className={`form-control ${editMode ? 'bg-secondary' : 'bg-black text-white'} border-secondary`} 
+                  value={formData.numero} onChange={handleChange} disabled={!editMode} />
+              </div>
               <div className="col-md-6">
-                <h5 className="text-danger fw-bold mb-3 small text-uppercase">Dirección de Despacho</h5>
-                {user.direccion ? (
-                  <>
-                    <p className="mb-1"><span className="text-secondary small">Calle y Número:</span><br /> 
-                      {user.direccion.calle} #{user.direccion.numero}</p>
-                    <p className="mb-1"><span className="text-secondary small">Comuna:</span><br /> 
-                      {user.direccion.comuna}</p>
-                    <p className="mb-1"><span className="text-secondary small">Región:</span><br /> 
-                      {user.direccion.region}</p>
-                  </>
-                ) : (
-                  <p className="text-muted small italic">No hay dirección registrada.</p>
-                )}
+                <label className="small text-secondary">COMUNA</label>
+                <input type="text" name="comuna" className={`form-control ${editMode ? 'bg-secondary' : 'bg-black text-white'} border-secondary`} 
+                  value={formData.comuna} onChange={handleChange} disabled={!editMode} />
+              </div>
+              <div className="col-md-6">
+                <label className="small text-secondary">REGIÓN</label>
+                <select 
+                  name="region" 
+                  className={`form-select ${editMode ? 'bg-secondary' : 'bg-black text-white'} border-secondary`} 
+                  value={formData.region || ""} 
+                  onChange={handleChange} 
+                  disabled={!editMode}
+                >
+                  <option value="">Seleccione una región</option>
+                  <option value="15">Arica y Parinacota</option>
+                  <option value="1">Tarapacá</option>
+                  <option value="2">Antofagasta</option>
+                  <option value="3">Atacama</option>
+                  <option value="4">Coquimbo</option>
+                  <option value="5">Valparaíso</option>
+                  <option value="13">Metropolitana de Santiago</option>
+                  <option value="6">Libertador General Bernardo O’Higgins</option>
+                  <option value="7">Maule</option>
+                  <option value="16">Ñuble</option>
+                  <option value="8">Biobío</option>
+                  <option value="9">La Araucanía</option>
+                  <option value="14">Los Ríos</option>
+                  <option value="10">Los Lagos</option>
+                  <option value="11">Aysén del General Carlos Ibáñez del Campo</option>
+                  <option value="12">Magallanes y de la Antártica Chilena</option>
+                </select>
               </div>
             </div>
 
+            {/* --- ACCIONES --- */}
             <div className="mt-5 d-flex gap-3">
-              <button className="btn btn-outline-light rounded-0 px-4 fw-bold">
-                EDITAR DATOS
-              </button>
-              <button onClick={logout} className="btn btn-danger rounded-0 px-4 fw-bold">
+              {!editMode ? (
+                <button onClick={() => setEditMode(true)} className="btn btn-outline-light rounded-0 px-4 fw-bold">
+                  EDITAR DATOS
+                </button>
+              ) : (
+                <>
+                  <button onClick={handleSave} className="btn btn-success rounded-0 px-4 fw-bold">
+                    GUARDAR CAMBIOS
+                  </button>
+                  <button onClick={() => { setEditMode(false); setFormData({...user}); }} className="btn btn-secondary rounded-0 px-4 fw-bold">
+                    CANCELAR
+                  </button>
+                </>
+              )}
+              <button onClick={logout} className="btn btn-danger rounded-0 px-4 fw-bold ms-auto">
                 CERRAR SESIÓN
               </button>
             </div>

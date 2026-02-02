@@ -3,7 +3,7 @@ import { UserContext } from '../context/UserContext';
 import { Link, useNavigate } from 'react-router-dom';
 
 const Cart = () => {
-  const { cart, removeFromCart,cartTotal, user } = useContext(UserContext);
+  const { cart, removeFromCart, cartTotal, user } = useContext(UserContext);
   const navigate = useNavigate();
 
   const handleCheckout = () => {

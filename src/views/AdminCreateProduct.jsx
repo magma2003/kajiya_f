@@ -3,15 +3,25 @@ import { UserContext } from '../context/UserContext';
 import { useNavigate } from 'react-router-dom';
 
 const AdminCreateProduct = () => {
-  const { token, fetchProducts } = useContext(UserContext);
+  const { token, fetchProductos } = useContext(UserContext);
   const navigate = useNavigate();
   
+  const categorias = [
+    { id: 1, nombre: 'Katanas' },
+    { id: 2, nombre: 'Tantos' },
+    { id: 3, nombre: 'Wakizashis' },
+    { id: 4, nombre: 'Dagas' },
+    { id: 5, nombre: 'Espadas Largas' },
+    { id: 6, nombre: 'Espadas de Madera' }
+  ];
+
   const [product, setProduct] = useState({
     nombre: '',
     descripcion: '',
     precio: '',
     stock: '',
-    image_url: ''
+    image_url: '',
+    categoria_id: ''
   });
 
   const handleChange = (e) => {
@@ -38,7 +48,7 @@ const AdminCreateProduct = () => {
 
       if (response.ok) {
         alert("¡Nueva katana forjada con éxito!");
-        await fetchProducts();
+        await fetchProductos();
         navigate('/tienda');
       } else {
         const errorData = await response.json();
@@ -68,6 +78,23 @@ const AdminCreateProduct = () => {
                 <label className="form-label small text-secondary">DESCRIPCIÓN TÉCNICA</label>
                 <textarea name="descripcion" className="form-control bg-transparent text-white border-secondary rounded-0" 
                   onChange={handleChange} rows="3" required placeholder="Tipo de acero, dureza, materiales..."></textarea>
+              </div>
+
+              <div className="mb-3">
+                <label className="form-label small text-secondary">CATEGORÍA DE ARMA</label>
+                <select 
+                  className="form-select bg-dark text-white border-secondary"
+                  value={product.categoria_id}
+                  onChange={(e) => setProduct({...product, categoria_id: e.target.value})}
+                  required
+                >
+                  <option value="">Selecciona una categoría...</option>
+                  {categorias.map(cat => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.nombre.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="row">
