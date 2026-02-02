@@ -84,3 +84,10 @@ PUT,/api/productos/:id,Modifica stock o detalles de un arma existente.,Admin
 DELETE,/api/productos/:id,Elimina un producto de la forja de datos.,Admin
 
 ---
+
+### DEPLOY
+Backend: 
+* https://kajiya-b.onrender.com/
+
+Frontend: 
+* https://kajiya-f.vercel.app/
