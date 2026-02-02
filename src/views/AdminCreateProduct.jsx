@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 const AdminCreateProduct = () => {
   const { token, fetchProductos } = useContext(UserContext);
   const navigate = useNavigate();
+  const API_BASE_URL = import.meta.env.VITE_API_URL;
   
   const categorias = [
     { id: 1, nombre: 'Katanas' },
@@ -37,7 +38,7 @@ const AdminCreateProduct = () => {
     }
 
     try {
-      const response = await fetch('http://localhost:3000/api/productos', {
+      const response = await fetch(`${API_BASE_URL}/productos`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

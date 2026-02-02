@@ -8,6 +8,7 @@ const Profile = () => {
   
   // Estado local para el formulario, inicializado con los datos del usuario
   const [formData, setFormData] = useState({ ...user });
+  const API_BASE_URL = import.meta.env.VITE_API_URL;
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -15,7 +16,7 @@ const Profile = () => {
 
   const handleSave = async () => {
     try {
-      const response = await fetch('http://localhost:3000/api/usuarios/perfil', {
+      const response = await fetch(`${API_BASE_URL}/usuarios/perfil`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

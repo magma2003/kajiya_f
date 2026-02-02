@@ -3,6 +3,7 @@ import { createContext, useState, useEffect } from "react";
 export const UserContext = createContext();
 
 export const UserProvider = ({ children }) => {
+  const API_BASE_URL = import.meta.env.VITE_API_URL;
   
   // 1. Intentamos recuperar el usuario y el token del localStorage al arrancar
   const [user, setUser] = useState(() => {
@@ -21,7 +22,7 @@ export const UserProvider = ({ children }) => {
 
   const fetchProductos = async () => {
     try {
-      const response = await fetch('http://localhost:3000/api/productos');
+      const response = await fetch(`${API_BASE_URL}/productos`);
       if (!response.ok) throw new Error("Error al obtener productos");
       
       const data = await response.json();

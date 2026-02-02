@@ -18,6 +18,8 @@ const Register = () => {
     region: '',
     terms: false
   });
+
+  const API_BASE_URL = import.meta.env.VITE_API_URL;
   
   const limpiarRut = (rut) => {
     return rut.replace(/\./g, '').replace(/-/g, '').toUpperCase();
@@ -32,7 +34,7 @@ const Register = () => {
     }
 
     try {
-      const response = await fetch('http://localhost:3000/api/usuarios/register', {
+      const response = await fetch(`${API_BASE_URL}/usuarios/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData)
