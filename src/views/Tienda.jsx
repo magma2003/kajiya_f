@@ -5,7 +5,7 @@ import mockData from '../data/mockData.json';
 
 
 const Tienda = () => {
-  //const [productos, setProductos] = useState([]);
+  const { user } = useContext(UserContext);
   const { productos, addToCart } = useContext(UserContext);
   const location = useLocation();
   const queryParams = new URLSearchParams(location.search);
@@ -26,7 +26,7 @@ const Tienda = () => {
     { id: 1, nombre: 'Katanas' },
     { id: 2, nombre: 'Tantos' },
     { id: 3, nombre: 'Wakizashis' },
-    { id: 4, nombre: 'Dagas' },
+    { id: 4, nombre: 'Tachi' },
     { id: 5, nombre: 'Espadas Largas' },
     { id: 6, nombre: 'Espadas de Madera' }
   ];
@@ -43,7 +43,7 @@ const Tienda = () => {
   //   (hideOutOfStock ? p.stock > 0 : true)
   // );
 
-  // Lógica de filtrado aumentada
+  // Lógica de filtrado 2
    const productosFiltrados = productos.filter(p => {
      const cumplePrecio = p.precio >= minPrice && p.precio <= maxPrice;
      const cumpleStock = hideOutOfStock ? p.stock > 0 : true;
@@ -124,9 +124,14 @@ return (
                         onClick={() => addToCart(prod)}
                         className={`btn w-100 rounded-0 py-2 fw-bold ${prod.stock > 0 ? 'btn-danger' : 'btn-outline-secondary disabled'}`}
                         style={{ letterSpacing: '2px' }}
-                        disabled={prod.stock <= 0}
+                        disabled={prod.stock <= 0 || user?.role === 'admin'}
                       >
-                        {prod.stock > 0 ? 'AÑADIR AL CARRITO' : 'AGOTADO'}
+                        {user?.role === 'admin' 
+                          ? 'MODO MAESTRO' 
+                          : prod.stock > 0 
+                            ? 'AGREGAR AL CARRITO' 
+                            : 'AGOTADO'
+                        }
                       </button>
                     </div>
                   </div>

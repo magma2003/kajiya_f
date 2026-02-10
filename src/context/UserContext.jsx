@@ -20,6 +20,10 @@ export const UserProvider = ({ children }) => {
     return savedCart ? JSON.parse(savedCart) : [];
   });
 
+  const limpiarCarrito = () => {
+    setCart([]);
+  };
+
   const fetchProductos = async () => {
     try {
       const response = await fetch(`${API_BASE_URL}/productos`);
@@ -90,12 +94,44 @@ export const UserProvider = ({ children }) => {
     localStorage.removeItem("kajiya_cart");
   };
 
+  const realizarCompra = async () => {
+    if (!token) return;
+    if (user?.role === 'admin') { //
+      alert("Acceso denegado: El administrador no puede realizar compras.");
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/pedidos`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}` 
+        },
+        body: JSON.stringify({
+          cart: cart,
+          total: cartTotal
+        })
+      });
+
+      if (response.ok) {
+        alert("¡Pedido realizado! Se han guardado los datos en la base de datos.");
+        limpiarCarrito(); 
+      } else {
+        const errorData = await response.json();
+        alert(errorData.error || "Error al comprar.");
+      }
+    } catch (error) {
+      console.error("Error de conexión:", error);
+    }
+  };
+  
   return (
     <UserContext.Provider 
       value={{ 
         user, setUser, token, login, logout, 
         fetchProductos, productos, setProductos,
-        cart, addToCart, removeFromCart, cartTotal 
+        cart, addToCart, removeFromCart, cartTotal, limpiarCarrito, realizarCompra
       }}
     >
       {children}

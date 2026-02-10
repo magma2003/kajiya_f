@@ -48,7 +48,6 @@ const Login = () => {
       const data = await response.json();
 
       if (response.ok) {
-        // Usamos la función login de nuestro Contexto
         login(data.user, data.token); 
         navigate('/tienda');
       } else {

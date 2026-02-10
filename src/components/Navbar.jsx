@@ -16,7 +16,7 @@ const Navbar = () => {
     { id: 1, nombre: 'Katanas' },
     { id: 2, nombre: 'Tantos' },
     { id: 3, nombre: 'Wakizashis' },
-    { id: 4, nombre: 'Dagas' },
+    { id: 4, nombre: 'Tachi' },
     { id: 5, nombre: 'Espadas Largas' },
     { id: 6, nombre: 'Espadas de Madera' }
   ];

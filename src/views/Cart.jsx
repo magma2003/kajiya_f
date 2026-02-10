@@ -3,7 +3,7 @@ import { UserContext } from '../context/UserContext';
 import { Link, useNavigate } from 'react-router-dom';
 
 const Cart = () => {
-  const { cart, removeFromCart, cartTotal, user } = useContext(UserContext);
+  const { cart, removeFromCart, cartTotal, user, limpiarCarrito, realizarCompra } = useContext(UserContext);
   const navigate = useNavigate();
 
   const handleCheckout = () => {
@@ -11,7 +11,13 @@ const Cart = () => {
       alert("Debes iniciar sesión para finalizar tu compra");
       navigate('/login');
     } else {
+      if (user?.role === 'admin') {
+        alert("Un Maestro Forjador no puede comprar sus propias creaciones. Usa una cuenta de cliente.");
+        return;
+      }
       alert("Procesando tu pedido, maestro forjador...");
+      realizarCompra();
+      navigate('/tienda');
     }
   };
 

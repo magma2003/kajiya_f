@@ -1,9 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { validateRut } from '../utils/validateRut';
 
 const Register = () => {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const [rut, setRut] = useState("");
+  const [rutError, setRutError] = useState(false);
+
   const [formData, setFormData] = useState({
     nombres: '',
     paterno: '',
@@ -24,20 +28,50 @@ const Register = () => {
   const limpiarRut = (rut) => {
     return rut.replace(/\./g, '').replace(/-/g, '').toUpperCase();
   }
-  
+
+  const handleRutChange = (e) => {
+    const value = e.target.value;
+    setRut(value);
+    setFormData({ ...formData, rut: value });
+
+    if (value.length > 1) {
+      setRutError(!validateRut(value));
+    } else {
+      setRutError(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (rutError || !rut) {
+      alert("El RUT no es válido. Por favor corrígelo.");
+      return;
+    }
     if (formData.password !== formData.confirmPassword) {
       alert("Las contraseñas no coinciden");
       return;
     }
 
+    const dataToSend = {
+      nombres: formData.nombres,
+      apellido_paterno: formData.paterno,
+      apellido_materno: formData.materno,
+      rut: rut,
+      email: formData.email,
+      password: formData.password,
+      calle: formData.calle,
+      numero: formData.numero,
+      comuna: formData.comuna,
+      region: formData.region,
+      foto: "https://cdn-icons-png.flaticon.com/512/5310/5310518.png"
+    };
+
     try {
       const response = await fetch(`${API_BASE_URL}/usuarios/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: JSON.stringify(dataToSend)
       });
 
       const data = await response.json();
@@ -75,8 +109,8 @@ const Register = () => {
           <input type="text" placeholder="Apellido Materno" className="form-control kajiya-input" required 
             onChange={(e) => setFormData({...formData, materno: e.target.value})} />
           
-          <input type="text" placeholder="Rut" className="form-control kajiya-input" required 
-            onChange={(e) => setFormData({...formData, rut: e.target.value})} />
+          <input type="text" placeholder="12345678-9" className="form-control kajiya-input" required 
+            onChange={handleRutChange} />
 
           <div className="row g-2">
             <div className="col-8">
@@ -157,7 +191,7 @@ const Register = () => {
             </label>
           </div>
 
-          <button type="submit" className="btn kajiya-btn mt-3 w-100">
+          <button type="submit" className="btn kajiya-btn mt-3 w-100" disabled={rutError || !rut || !formData.terms } >
             CREAR CUENTA
           </button>
         </form>
